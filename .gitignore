@@ -1,0 +1,75 @@
+# =========================
+# Secrets / environment
+# =========================
+.env
+*.env
+*.key
+*.pem
+*.crt
+*.secret
+*.password
+
+# =========================
+# Airflow local runtime
+# =========================
+logs/
+config/airflow.cfg
+airflow.cfg
+standalone_admin_password.txt
+
+# =========================
+# Disabled / temporary DAGs
+# =========================
+dags_disabled/
+
+# =========================
+# dbt generated files / profiles
+# =========================
+dbt_autobahn/logs/
+dbt_autobahn/target/
+dbt_autobahn/dbt_packages/
+dbt_autobahn/profiles/profiles.yml
+dbt_autobahn/profiles/.user.yml
+
+# =========================
+# dbt backup files
+# =========================
+*.bak*
+*.backup*
+
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# =========================
+# Database dumps / backup exports
+# IMPORTANT: do NOT ignore all *.sql because dbt models are SQL files
+# =========================
+*.dump
+*.tar.gz
+*.zip
+postgres_dump_*.sql
+airflow_dump_*.sql
+airflow_db_*.sql
+database_dump_*.sql
+*_dump_*.sql
+
+# =========================
+# OS / editor
+# =========================
+.DS_Store
+.vscode/
+.idea/
+
+# =========================
+# Local data / temporary files
+# =========================
+data/
+exports/
+tmp/

@@ -1,0 +1,80 @@
+version: 2
+
+models:
+  - name: stg_autobahn_items
+    description: "Base staging view for all raw Autobahn API items with common JSON fields extracted into readable columns."
+
+    columns:
+      - name: id
+        description: "Primary row id from the raw table."
+        tests:
+          - not_null
+          - unique
+
+      - name: snapshot_id
+        description: "Unique identifier for the API collection snapshot."
+        tests:
+          - not_null
+
+      - name: snapshot_time
+        description: "Timestamp when the API snapshot was collected."
+        tests:
+          - not_null
+
+      - name: snapshot_date
+        description: "Date extracted from snapshot_time."
+        tests:
+          - not_null
+
+      - name: road_id
+        description: "Autobahn road identifier, for example A1, A3, A7."
+        tests:
+          - not_null
+
+      - name: endpoint
+        description: "API endpoint/category from which the record was collected."
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - roadworks
+                - warning
+                - closure
+                - parking_lorry
+                - electric_charging_station
+                - webcam
+
+      - name: identifier
+        description: "Unique API identifier for the event or infrastructure item."
+        tests:
+          - not_null
+
+      - name: display_type
+        description: "Detailed display/type classification from the API."
+        tests:
+          - not_null
+
+      - name: title
+        description: "Title text from the API item."
+        tests:
+          - not_null
+
+      - name: description
+        description: "Original description array from the API as JSONB."
+        tests:
+          - not_null
+
+      - name: latitude
+        description: "Latitude extracted from coordinate fields."
+        tests:
+          - not_null
+
+      - name: longitude
+        description: "Longitude extracted from coordinate fields."
+        tests:
+          - not_null
+
+      - name: raw_json
+        description: "Full original JSON object preserved from the API."
+        tests:
+          - not_null

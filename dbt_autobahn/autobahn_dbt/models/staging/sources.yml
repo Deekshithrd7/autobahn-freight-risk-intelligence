@@ -1,0 +1,8 @@
+version: 2
+
+sources:
+  - name: autobahn_raw
+    schema: autobahn_raw
+    tables:
+      - name: raw_autobahn_items
+      - name: api_collection_log
