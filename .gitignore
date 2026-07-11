@@ -73,3 +73,40 @@ database_dump_*.sql
 data/
 exports/
 tmp/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python generated files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.cache/
+
+# dbt generated files
+target/
+dbt_packages/
+logs/
+
+# Airflow generated files
+airflow.db
+airflow-webserver.pid
+*.log
+
+# Local development tools
+.vscode/
+.idea/
+.DS_Store
+
+# Archives and database exports
+*.zip
+*.tar.gz
+*.dump
+*.sql.gz
+
+# Streamlit cache
+.streamlit/secrets.toml

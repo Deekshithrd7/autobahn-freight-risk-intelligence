@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 import pendulum
 from airflow import DAG
 from airflow.operators.python import PythonOperator
@@ -14,11 +16,11 @@ SUPPORT_ENDPOINTS = {
 }
 
 POSTGRES_CONFIG = {
-    "host": "postgres",
-    "port": 5432,
-    "dbname": "airflow",
-    "user": "airflow",
-    "password": "airflow",
+    "host": os.getenv("POSTGRES_HOST", "postgres"),
+    "port": int(os.getenv("POSTGRES_PORT", "5432")),
+    "dbname": os.getenv("POSTGRES_DB", "airflow"),
+    "user": os.getenv("POSTGRES_USER", "airflow"),
+    "password": os.environ["POSTGRES_PASSWORD"],
 }
 
 
