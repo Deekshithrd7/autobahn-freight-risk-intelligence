@@ -1,6 +1,7 @@
 import os
 import json
 import math
+from pathlib import Path
 from typing import Optional
 
 import pandas as pd
@@ -352,8 +353,77 @@ st.markdown(
 
 
 # ============================================================
-# DATABASE CONNECTION
+# DATABASE CONNECTION AND PUBLIC SNAPSHOT MODE
 # ============================================================
+
+APP_DIR = Path(__file__).resolve().parent
+SNAPSHOT_DATA_DIR = APP_DIR / "data"
+
+# Local Docker provides POSTGRES_HOST, so it continues using PostgreSQL.
+# Streamlit Community Cloud does not provide POSTGRES_HOST, so it uses
+# the published Parquet mart snapshots.
+APP_DATA_MODE = os.getenv(
+    "APP_DATA_MODE",
+    "database" if os.getenv("POSTGRES_HOST") else "snapshot",
+).strip().lower()
+
+SNAPSHOT_JSON_COLUMNS = {
+    "geometry_coordinates",
+    "streamlit_path_lnglat",
+    "streamlit_point_lnglat",
+    "warning_streamlit_path_lnglat",
+    "map_payload_lnglat",
+}
+
+
+def decode_snapshot_json_columns(dataframe: pd.DataFrame) -> pd.DataFrame:
+    dataframe = dataframe.copy()
+
+    for column in SNAPSHOT_JSON_COLUMNS.intersection(dataframe.columns):
+        def decode_value(value):
+            if value is None:
+                return None
+
+            try:
+                if pd.isna(value):
+                    return None
+            except (TypeError, ValueError):
+                pass
+
+            if isinstance(value, (list, dict)):
+                return value
+
+            if not isinstance(value, str):
+                return value
+
+            stripped = value.strip()
+
+            if not stripped:
+                return None
+
+            if stripped[0] not in "[{":
+                return value
+
+            try:
+                return json.loads(stripped)
+            except (json.JSONDecodeError, TypeError):
+                return value
+
+        dataframe[column] = dataframe[column].map(decode_value)
+
+    return dataframe
+
+
+def load_snapshot_table(table_name: str) -> pd.DataFrame:
+    parquet_path = SNAPSHOT_DATA_DIR / f"{table_name}.parquet"
+
+    if not parquet_path.exists():
+        return pd.DataFrame()
+
+    dataframe = pd.read_parquet(parquet_path)
+    return decode_snapshot_json_columns(dataframe)
+
+
 
 @st.cache_resource
 def get_engine():
@@ -369,6 +439,10 @@ def get_engine():
 
 @st.cache_data(ttl=300)
 def find_table_schema(table_name: str) -> Optional[str]:
+    if APP_DATA_MODE == "snapshot":
+        parquet_path = SNAPSHOT_DATA_DIR / f"{table_name}.parquet"
+        return "snapshot" if parquet_path.exists() else None
+
     engine = get_engine()
     query = text(
         """
@@ -394,6 +468,9 @@ def find_table_schema(table_name: str) -> Optional[str]:
 
 @st.cache_data(ttl=300)
 def load_table(table_name: str) -> pd.DataFrame:
+    if APP_DATA_MODE == "snapshot":
+        return load_snapshot_table(table_name)
+
     schema = find_table_schema(table_name)
     if not schema:
         return pd.DataFrame()
@@ -405,6 +482,9 @@ def load_table(table_name: str) -> pd.DataFrame:
 
 @st.cache_data(ttl=300)
 def load_latest_snapshot_table(table_name: str) -> pd.DataFrame:
+    if APP_DATA_MODE == "snapshot":
+        return load_snapshot_table(table_name)
+
     schema = find_table_schema(table_name)
     if not schema:
         return pd.DataFrame()
@@ -456,6 +536,9 @@ def load_latest_snapshot_table(table_name: str) -> pd.DataFrame:
 
 @st.cache_data(ttl=300)
 def load_warning_persistence_summary() -> pd.DataFrame:
+    if APP_DATA_MODE == "snapshot":
+        return pd.DataFrame()
+
     schema = find_table_schema("prep_warnings")
     if not schema:
         return pd.DataFrame()
@@ -516,6 +599,9 @@ def load_warning_persistence_summary() -> pd.DataFrame:
 
 @st.cache_data(ttl=300)
 def load_schedule_persistence_summary(table_name: str, event_label: str) -> pd.DataFrame:
+    if APP_DATA_MODE == "snapshot":
+        return pd.DataFrame()
+
     schema = find_table_schema(table_name)
     if not schema:
         return pd.DataFrame()

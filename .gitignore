@@ -110,3 +110,7 @@ airflow-webserver.pid
 
 # Streamlit cache
 .streamlit/secrets.toml
+
+# Public Streamlit demo mart snapshots
+!streamlit_app/data/
+!streamlit_app/data/*.parquet
