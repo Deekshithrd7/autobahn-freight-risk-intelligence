@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="PASTE_YOUR_STREAMLIT_APP_LINK_HERE">
+  <a href="https://autobahnfreight.streamlit.app/">
     <img src="https://img.shields.io/badge/Open%20Streamlit%20App-Launch%20Dashboard-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Open Streamlit App">
   </a>
 </p>
@@ -21,7 +21,7 @@
 
 
 <p align="center">
-  <a href="PASTE_YOUR_STREAMLIT_APP_LINK_HERE">
+  <a href="https://autobahnfreight.streamlit.app/">
     <b>Open the Autobahn Freight Risk Intelligence App</b>
   </a>
 </p>
